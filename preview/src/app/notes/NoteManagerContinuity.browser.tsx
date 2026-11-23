@@ -1,7 +1,8 @@
 import {notePreviewCatalog as defaultWorkbench} from "../../../catalog";
 import {createRoot} from "react-dom/client";
 import {createNoteDocumentAdapter} from "@research-assistant/core/hbs";
-import {createNoteDocumentFromText, noteBlockId, noteDocumentPlainText, type NoteBlockV1, type NoteDocumentV1} from "@research-assistant/core/notes";
+import {createNoteDocumentFromText, noteBlockId, noteDocumentPlainText, type NoteBlockV1, type NoteDocumentV1, type NoteIndexItem, type ReadingNoteBlock} from "@research-assistant/core/notes";
+import type {NoteDocumentSnapshot, NoteRevisionSummary} from "@research-assistant/data/notes";
 import {NotesClient, NotesProvider} from "@research-assistant/workbench-preview/notes-client";
 import {getNotesGateway} from "@research-assistant/workbench-preview/gateways-gateway";
 import {browserNotesGateway} from "@research-assistant/workbench-preview/browser-notes-gateway";
@@ -33,12 +34,12 @@ async function waitFor(condition: () => boolean, message: () => string) {
  * This adds no mounted tree, route, storage, save path or replacement provider. */
 export async function inspectReadingNoteResource(quoteExact: string) {
   const gateway = getNotesGateway();
-  const matching = (await gateway.listReadingNotes()).filter(note => note.source.quoteExact === quoteExact);
+  const matching = (await gateway.listReadingNotes()).filter((note: ReadingNoteBlock) => note.source.quoteExact === quoteExact);
   check(matching.length === 1 && matching[0]!.pageId, "Expected one persisted reading-note resource");
   const note = matching[0]!, pageId = note.pageId!;
   const snapshot = await gateway.loadDocument(pageId), revisions = await gateway.listRevisions(pageId);
   const catalog = await gateway.pageCatalog!.queryNotePageCatalog({category: "all", view: "recent", search: "", limit: 20});
-  const entry = catalog.items.find(item => item.target.kind !== "writing" && item.target.pageId === pageId);
+  const entry = catalog.items.find((item: NoteIndexItem) => item.target.kind !== "writing" && item.target.pageId === pageId);
   check(entry, "Reading note is absent from the same Core catalog");
   const assetIds = new Set<string>();
   function collect(blocks: readonly NoteBlockV1[]) {
@@ -49,7 +50,7 @@ export async function inspectReadingNoteResource(quoteExact: string) {
   }
   collect(snapshot.document.blocks);
   return {noteId: note.id, pageId, catalogTitle: entry.title, revision: snapshot.page.revision, document: snapshot.document,
-    history: await Promise.all(revisions.map(async revision => ({id: revision.id, pageRevision: revision.pageRevision,
+    history: await Promise.all(revisions.map(async (revision: NoteRevisionSummary) => ({id: revision.id, pageRevision: revision.pageRevision,
       document: await gateway.loadRevision(pageId, revision.id)}))),
     assets: await Promise.all([...assetIds].sort().map(async id => ({id, bytes: [...await gateway.readNoteAsset(id)]}))),
   };
@@ -112,7 +113,7 @@ export async function verifyNoteManagerContinuity(lifecycle: Lifecycle) {
   try {
     await showManager(true);
     const originalResources = resources, history = resources.history;
-    const created = await resources.mutate(gateway => gateway.createPage({title: "Shared Core note"})), id = created.page.id;
+    const created = await resources.mutate((gateway: typeof resources.gateway) => gateway.createPage({title: "Shared Core note"})), id = created.page.id;
     const png = Uint8Array.from(atob("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jI1sAAAAASUVORK5CYII="), value => value.charCodeAt(0));
     const asset = await browserNotesGateway.importNoteAsset({displayName: "figure.png", mimeType: "image/png", bytes: [...png]});
     const base = createNoteDocumentFromText(id, "Original body", () => noteBlockId("body"));
@@ -145,7 +146,7 @@ export async function verifyNoteManagerContinuity(lifecycle: Lifecycle) {
     check(await current.ensureDurable(true), "Redo save failed"); await frame();
     const persisted = await resources.gateway.loadDocument(id), revisions = await resources.gateway.listRevisions(id);
     check(noteDocumentPlainText(persisted.document).includes("Edited after management closes"), "canonical storage lost the edited body");
-    const figure = persisted.document.blocks.find(block => block.id === "figure");
+    const figure = persisted.document.blocks.find((block: NoteBlockV1) => block.id === "figure");
     check(figure?.content.kind === "asset" && figure.content.assetId === asset.id && figure.content.caption === "Shared asset", "asset identity changed");
     const assetBytes = await browserNotesGateway.readNoteAsset(asset.id);
     check(assetBytes.length === png.length && [...assetBytes].every((byte, i) => byte === png[i]), "asset bytes changed");
@@ -163,7 +164,7 @@ export async function verifyNoteManagerContinuity(lifecycle: Lifecycle) {
     check(current.saveControllerRef.current === owner && current.editorSessionId === editorSessionId && editor.prosemirrorView === view,
       "reopening management replaced the editor/session");
     check(resources === originalResources && resources.history === history, "reopening management replaced the Core owner");
-    check(JSON.stringify((await resources.gateway.listRevisions(id)).map(revision => revision.id)) === JSON.stringify(revisions.map(revision => revision.id)),
+    check(JSON.stringify((await resources.gateway.listRevisions(id)).map((revision: NoteRevisionSummary) => revision.id)) === JSON.stringify(revisions.map((revision: NoteRevisionSummary) => revision.id)),
       "reopening management rewrote note history");
     const reopenedAsset = await browserNotesGateway.readNoteAsset(asset.id);
     check(reopenedAsset.length === png.length && [...reopenedAsset].every((byte, i) => byte === png[i]), "reopening management changed the asset");
@@ -201,13 +202,13 @@ export async function verifyReadingNoteSearchWorkflow() {
     id: paperId, title: "Synthetic source", attachments: [{id: attachmentId, contentSha256: "a".repeat(64)}],
   }]));
   const client = new NotesClient(gateway);
-  const created = await client.mutate((port: typeof gateway) => port.createReadingNote({
+  const created = await client.mutate<ReadingNoteBlock>((port: typeof gateway) => port.createReadingNote({
     noteType: "annotation", body: "comment", itemId: paperId, attachmentId,
     pageIndex: 0, rects: [], quoteExact: "quoted",
   }));
   check(created.pageId, "Reading note is missing its Core page identity");
-  const original = await gateway.loadDocument(created.pageId);
-  const saved = await client.mutate((port: typeof gateway) => port.saveDocument({
+  const original = await gateway.loadDocument(created.pageId!);
+  const saved = await client.mutate<NoteDocumentSnapshot>((port: typeof gateway) => port.saveDocument({
     document: {...original.document, blocks: [{...original.document.blocks[0]!,
       content: {kind: "inline", items: [{type: "text", text: "revised", styles: []}]}}]},
     expectedRevision: original.page.revision, saveReason: "autosave",
@@ -215,11 +216,11 @@ export async function verifyReadingNoteSearchWorkflow() {
   const edited = await gateway.getReadingNote(created.id);
   const query = {search: "revised", paperId, noteType: "annotation" as const};
   const active = await gateway.searchNotes(query);
-  const trashed = await client.mutate((port: typeof gateway) => port.setReadingNoteStatus({
+  const trashed = await client.mutate<ReadingNoteBlock>((port: typeof gateway) => port.setReadingNoteStatus({
     id: edited.id, status: "trashed", expectedRevision: edited.revision,
   }));
   const whileTrashed = await gateway.searchNotes(query);
-  const restored = await client.mutate((port: typeof gateway) => port.setReadingNoteStatus({
+  const restored = await client.mutate<ReadingNoteBlock>((port: typeof gateway) => port.setReadingNoteStatus({
     id: trashed.id, status: "active", expectedRevision: trashed.revision,
   }));
   const afterRestore = await gateway.searchNotes(query);
