@@ -40,12 +40,15 @@ import {useNotesExplorerVisibility} from "./workspace/useNotesExplorerVisibility
 import {noteContextCandidate} from "@research-assistant/workbench-sdk/note-documents";
 import {hasNoteDraftContent} from "@research-assistant/core/notes";
 import {reportNoteCreationError, type NotePageSource} from "@research-assistant/workbench-sdk/note-documents";
-import type { NoteWorkspacePort } from "../../public/contracts";
-export type { NoteWorkspacePort } from "../../public/contracts";
+import type {NoteWorkspacePort} from "../../public/contracts";
+export type {NoteWorkspacePort} from "../../public/contracts";
 import {CoreNoteWorkspace, CoreNoteWorkspaceHost, useCoreNoteWorkspaceHost} from "@research-assistant/workbench-sdk/note-documents";
+import type {CoreNoteWorkspaceProps} from "@research-assistant/workbench-sdk/note-presentation";
 import {useNoteWorkspaceOperations} from "./useNoteWorkspaceOperations";
 export function NotesWorkspace(props: Parameters<typeof ManagedNotesWorkspace>[0]): React.JSX.Element {
-  return props.embedded ? <CoreNoteWorkspace {...props}/> : <CoreNoteWorkspaceHost {...props}><HostedNotesWorkspace {...props}/></CoreNoteWorkspaceHost>;
+  const {ref, ...shared} = props;
+  const coreRef = ref === undefined ? {} : {ref: ref as NonNullable<CoreNoteWorkspaceProps["ref"]>};
+  return props.embedded ? <CoreNoteWorkspace {...shared} {...coreRef}/> : <CoreNoteWorkspaceHost {...shared} {...coreRef}><HostedNotesWorkspace {...props}/></CoreNoteWorkspaceHost>;
 }
 function HostedNotesWorkspace(props: Parameters<typeof ManagedNotesWorkspace>[0]): React.JSX.Element {
   const host = useCoreNoteWorkspaceHost();
@@ -63,7 +66,7 @@ function ManagedNotesWorkspace({ initialPageId, initialSnapshot, openRequestKey,
   readonly onNavigatePage?: (id: NotePageId) => void;
   readonly sourceNavigation?: import("@research-assistant/workbench-sdk/source-navigation").NoteSourceNavigation | undefined;
   readonly project?: ResearchProject; readonly initialPageId?: NotePageId; readonly openRequestKey?: number; readonly readingSource?: ReadingNoteBlock;
-  readonly embedded?: boolean; readonly ref?: Ref<NoteWorkspacePort>;
+  readonly embedded?: boolean; readonly ref?: CoreNoteWorkspaceProps["ref"];
 }): React.JSX.Element {
   const presentation = useWorkspacePresentation(), documentOnly = !embedded && presentation === "document";
   const operations = useNoteWorkspaceOperations(active);
@@ -194,7 +197,7 @@ function ManagedNotesWorkspace({ initialPageId, initialSnapshot, openRequestKey,
   const researchTargets = useResearchObjectTargets(handleError,active&&!!snapshot&&!fullIndexVisible);
   const noteIndex = useUnifiedNoteIndex({ client, changeVersion, enabled: !embedded && !documentOnly && active, category: mode, view: scope, query,
     libraryEnabled:fullIndexVisible,explorerEnabled:explorerVisible });
-  useImperativeHandle(ref, () => ({ prepareClose: async (requireSaved = false) => {
+  useImperativeHandle(ref as unknown as Ref<NoteWorkspacePort>, () => ({ prepareClose: async (requireSaved = false) => {
     if (operations.hasPending()) return false;
     return await pageSession.ensureAllDurable(requireSaved) && !operations.hasPending();
   } }), [pageSession.ensureAllDurable, operations]);
