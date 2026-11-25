@@ -1,6 +1,6 @@
-# The preview is an independent project with its own lockfile and workspace.
 packages:
   []
+# The preview is an independent project with its own lockfile and workspace.
 storeDir: .cache/pnpm-store
 allowBuilds:
   core-js: false
