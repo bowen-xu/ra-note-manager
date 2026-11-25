@@ -33,6 +33,7 @@
     "react-dom": "19.2.8"
   },
   "devDependencies": {
+    "@research-assistant/workbench-preview": "link:preview/.dependencies/workbench-preview",
     "@types/node": "24.19.2",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
