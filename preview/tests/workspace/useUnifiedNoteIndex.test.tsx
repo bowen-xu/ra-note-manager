@@ -100,6 +100,22 @@ it("shows a missing writing catalog explicitly, preserves Core records, and rest
   expect(JSON.stringify(records)).toBe(before);
 });
 
+it("refreshes the optional writing boundary after runtime lifecycle receipts without remounting",async()=>{
+  await act(async()=>root.render(<Harness/>));
+  expect(output.warnings.join(" ")).not.toContain("writing_note_catalog_unavailable");
+  const before=JSON.stringify(records);
+  f.available=false;
+  await act(async()=>window.dispatchEvent(new Event("research-assistant:runtime-plugin-deactivated")));
+  expect(output.items).toHaveLength(20);
+  expect(output.warnings.join(" ")).toContain("writing_note_catalog_unavailable");
+  expect(JSON.stringify(records)).toBe(before);
+  f.available=true;
+  await act(async()=>window.dispatchEvent(new Event("research-assistant:runtime-plugins-loaded")));
+  expect(output.items).toHaveLength(20);
+  expect(output.warnings.join(" ")).not.toContain("writing_note_catalog_unavailable");
+  expect(JSON.stringify(records)).toBe(before);
+});
+
 it("restores a nonempty writing resource by its original identity without copying or rewriting Core notes",async()=>{
   const coreId=notePageId("core-with-writing-reference"),manuscriptId="existing-manuscript",writingPath="notes/existing-idea.ranote";
   const sourceHref=`source://writings/${manuscriptId}/${writingPath}`;

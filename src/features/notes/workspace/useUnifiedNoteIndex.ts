@@ -17,7 +17,18 @@ const warnings=(page:UnifiedNoteCatalogPage|undefined,preparationError:string|un
 export function useUnifiedNoteIndex(options:{readonly client:NoteResourceAccess;readonly changeVersion:number;readonly enabled:boolean;
   readonly category:NoteCategory;readonly view:NoteIndexView;readonly query:string;readonly libraryEnabled?:boolean;readonly explorerEnabled?:boolean}){
   const {client,changeVersion,enabled,category,view,query,libraryEnabled=false,explorerEnabled=true}=options;
-  const writing=useMemo(()=>getOptionalWritingNoteCatalog(),[client]);
+  // Runtime plugin activation/deactivation mutates the App gateway registry
+  // behind this hook. Re-read that optional boundary when the owner publishes
+  // its lifecycle receipt so an absent writing plugin is diagnosed immediately
+  // while Core-owned notes remain visible.
+  const [pluginGeneration,setPluginGeneration]=useState(0);
+  useEffect(()=>{
+    const changed=()=>setPluginGeneration(value=>value+1);
+    window.addEventListener("research-assistant:runtime-plugins-loaded",changed);
+    window.addEventListener("research-assistant:runtime-plugin-deactivated",changed);
+    return()=>{window.removeEventListener("research-assistant:runtime-plugins-loaded",changed);window.removeEventListener("research-assistant:runtime-plugin-deactivated",changed);};
+  },[]);
+  const writing=useMemo(()=>getOptionalWritingNoteCatalog(),[client,pluginGeneration]);
   const owners=useMemo(()=>({explorer:new RetainedNoteCatalog(createWorkspaceNoteCatalog(client.gateway,writing)),library:new RetainedNoteCatalog(createWorkspaceNoteCatalog(client.gateway,writing))}),[client,writing]);
   const [refreshVersion,setRefreshVersion]=useState(0),[librarySort,setLibrarySort]=useState<NoteIndexSort>(DEFAULT_NOTE_INDEX_SORT);
   const [search,setSearch]=useState(()=>query.trim()),[now,setNow]=useState(()=>new Date());
