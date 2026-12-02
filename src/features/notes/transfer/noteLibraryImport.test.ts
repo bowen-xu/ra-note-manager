@@ -2,7 +2,7 @@
 import {afterEach, expect, it, vi} from "vitest";
 import {noteDocumentPlainText, notePageId} from "@research-assistant/core/notes";
 import type {NoteDocumentSnapshot} from "@research-assistant/data/notes";
-import type {NoteResourceAccess, NoteResourceGateway} from "@research-assistant/workbench-sdk/note-resources";
+import type {NoteResourceAccess, NoteCommands} from "@research-assistant/workbench-sdk/note-resources";
 import {MAX_MARKDOWN_IMPORT_BYTES} from "@research-assistant/workbench-sdk/note-transfer";
 import {importMarkdownIntoLibrary} from "./noteLibraryImport";
 
@@ -37,12 +37,12 @@ function writes() {
       createdAt: "2026-11-04T00:00:00Z", updatedAt: "2026-11-04T00:00:00Z"},
     document: {schemaVersion: 1, pageId: id, blocks: []},
   };
-  const createPage = vi.fn<NoteResourceGateway["createPage"]>(async () => created);
-  const saveDocument = vi.fn<NoteResourceGateway["saveDocument"]>(async request => ({
+  const createPage = vi.fn<NoteCommands["createPage"]>(async () => created);
+  const saveDocument = vi.fn<NoteCommands["saveDocument"]>(async request => ({
     page: {...created.page, revision: created.page.revision + 1}, document: request.document,
   }));
   const unsupported = (): never => { throw new Error("Import fixture supports only mutate/createPage/saveDocument"); };
-  const gateway: NoteResourceGateway = {
+  const gateway: NoteCommands = {
     createPage, saveDocument,
     listPages: unsupported, listPageMetadata: unsupported, listFavoritePageIds: unsupported,
     reorderFavorites: unsupported, applyMetadataBatch: unsupported, updatePage: unsupported,
@@ -58,7 +58,7 @@ function writes() {
     links: {listOutgoing: unsupported, listBacklinks: unsupported, invalidate: unsupported},
     creation: {create: unsupported, isDraft: unsupported, forgetEmpty: unsupported},
     history: {closeGroups: unsupported, record: unsupported, run: unsupported},
-    mutate<T>(operation: (port: NoteResourceGateway) => Promise<T>): Promise<T> { return operation(gateway); },
+    mutate<T>(operation: (port: NoteCommands) => Promise<T>): Promise<T> { return operation(gateway); },
   };
   const mutate = vi.spyOn(client, "mutate");
   return {client, created, createPage, saveDocument, mutate};

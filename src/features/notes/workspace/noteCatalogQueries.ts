@@ -1,5 +1,6 @@
 import type {NoteIndexItem,NoteIndexQuery} from "@research-assistant/core/notes";
-import {NotesGatewayError,UnifiedNoteCatalog,type NotesGateway, type WritingNoteCatalogGateway} from "@research-assistant/data/notes";
+import {NotesGatewayError,type NotesGateway, type WritingNoteCatalogGateway} from "@research-assistant/data/notes";
+import {UnifiedNoteCatalog} from "./UnifiedNoteCatalog";
 import {loadBrowserNoteCatalogRuntime} from "@research-assistant/workbench-sdk/note-storage";
 
 export function createWorkspaceNoteCatalog(notes:Pick<NotesGateway,"pageCatalog">,writing:WritingNoteCatalogGateway|undefined):UnifiedNoteCatalog{

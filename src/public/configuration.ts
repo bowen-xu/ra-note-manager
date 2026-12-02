@@ -13,4 +13,12 @@ export const noteExplorerSetting: ConfigurationSetting<boolean> = {
 export const noteFullIndexSetting: ConfigurationSetting<boolean> = {
   key: "fullIndex", defaultValue: false, schema: {type: "boolean"}, scopes: ["application"], effect: "immediate",
 };
-export const noteConfiguration = {owner: "note_manager", settings: [noteModeSetting, noteScopeSetting, noteExplorerSetting, noteFullIndexSetting]} satisfies PluginConfigurationDeclaration;
+/** Addresses the workbench stored itself before this owner declared configuration. */
+const legacy = "research-assistant:workspace.v1:";
+export const noteConfiguration = {owner: "note_manager", settings: [noteModeSetting, noteScopeSetting, noteExplorerSetting, noteFullIndexSetting],
+  legacyStorage: {
+    mode: {application: legacy + "notes-mode"},
+    scope: {application: legacy + "notes-scope"},
+    explorerOpen: {application: legacy + "notes-explorer-open"},
+    fullIndex: {application: legacy + "notes-full-index"},
+  }} satisfies PluginConfigurationDeclaration;

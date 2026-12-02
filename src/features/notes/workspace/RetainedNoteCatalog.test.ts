@@ -1,5 +1,5 @@
 import {expect,it,vi} from "vitest";
-import type {UnifiedNoteCatalogPage} from "@research-assistant/data/notes";
+import type {UnifiedNoteCatalogPage} from "./UnifiedNoteCatalog";
 import {NotesGatewayError} from "@research-assistant/data/notes";
 import {RetainedNoteCatalog} from "./RetainedNoteCatalog";
 import type {NoteIndexQuery} from "@research-assistant/core/notes";

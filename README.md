@@ -15,7 +15,7 @@ pnpm typecheck
 ```
 
 SDK 安装在本工程 `.dependencies/sdk/`。`pnpm build` 生成包含 manifest 和前端
-资源的完整笔记管理插件包，执行原有源码闭包、兼容、共享实例、资源和许可证校验。
+资源的完整笔记管理插件包，并生成 `note_manager-0.1.0.rax` 单文件交付包，执行原有源码闭包、兼容、共享实例、资源和许可证校验。
 已准备好锁定依赖缓存时，可运行 `pnpm build --offline` 要求离线构建。
 
 ## 测试
@@ -25,7 +25,7 @@ RA_WORKBENCH_SDK_DIRECTORY=/absolute/path/to/workbench/apps/web/dist pnpm test
 ```
 
 UI 测试消费 Workbench 已构建的 /sdk/v1/，沿用生产包相同的 external 路径映射。纯领域测试使用本工程夹具。
-单插件协作测试位于 `preview/tests/`，运行 `pnpm test:preview`。它们消费指定版本
+单插件协作测试位于 `preview/tests/`，运行 `pnpm --dir preview test`。它们消费指定版本
 的公开预览宿主和本插件源码，沿用 Core 的数据库与 Markdown 测试装配。完整产品
 组合验收由父仓负责。Core 私有实现验证留在 Workbench。
 
@@ -42,10 +42,10 @@ SDK 依赖继续来自本工程的 `.dependencies/sdk/`。
 与依赖。随后回到本工程选择以下命令。
 
 ```sh
-pnpm dev:preview
-pnpm build:preview
+pnpm dev
+pnpm --dir preview build
 pnpm typecheck:preview
-pnpm test:preview
+pnpm --dir preview test
 ```
 
 公开开发模块由 `preview/public-modules.json` 列出。
@@ -54,14 +54,14 @@ pnpm test:preview
 
 | 路径 | 内容 |
 |---|---|
-| `artifacts/plugin/latest.json` | 当前完整插件包与回执 |
+| `artifacts/plugin/latest.json` | 当前展开包、`.rax` 单文件包与回执 |
 | `artifacts/preview/latest.json` | 当前公开预览包 |
 | `.cache/build/` | 构建输入到已有包的索引 |
 | `.cache/logs/` | 按次保存的构建日志 |
 | `.cache/work/` | 隔离构建工作目录 |
 | `node_modules/.vite/`、`preview/node_modules/.vite/` | Vite／Vitest 缓存 |
 
-标准构建入口校验并复用 `artifacts/<kind>/<内容哈希>/package/` 中的完整产物。
+标准构建入口校验并复用 `artifacts/<kind>/<内容哈希>/package/` 中的完整产物，并生成同目录的 `.rax` 单文件包。
 回执随产物保存。清理编译缓存后，同输入构建仍可复用已保存的当前包。
 
 工程位于 Research Assistant 父仓库时，可在父仓库根目录运行统一清理入口。

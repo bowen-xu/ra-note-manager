@@ -1,5 +1,6 @@
 {
     "name": "@research-assistant/notes-preview",
+  "previewAliases": ["@research-assistant/note-manager-preview"],
   "version": "0.1.0",
   "private": true,
   "type": "module",

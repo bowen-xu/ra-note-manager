@@ -1,5 +1,6 @@
 import {useCallback,useEffect,useRef,useState} from "react";
-import type {WritingNoteCatalogGateway,UnifiedNoteCatalogPage,WritingNoteCatalogPreparationOptions} from "@research-assistant/data/notes";
+import type {WritingNoteCatalogGateway,WritingNoteCatalogPreparationOptions} from "@research-assistant/data/notes";
+import type {UnifiedNoteCatalogPage} from "./UnifiedNoteCatalog";
 import {catalogErrorMessage} from "./useRetainedNoteCatalog";
 
 /** Publish a ready list first. Prepare at most one bounded batch at a time,

@@ -1,6 +1,6 @@
 import {useCallback,useEffect,useRef,useState} from "react";
 import type {NoteIndexQuery} from "@research-assistant/core/notes";
-import {type UnifiedNoteCatalogPage} from "@research-assistant/data/notes";
+import type {UnifiedNoteCatalogPage} from "./UnifiedNoteCatalog";
 import {RetainedNoteCatalog} from "./RetainedNoteCatalog";
 
 import {catalogErrorMessage} from "@research-assistant/workbench-sdk/note-diagnostics";

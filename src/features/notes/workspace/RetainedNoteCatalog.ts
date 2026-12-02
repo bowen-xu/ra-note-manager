@@ -1,5 +1,6 @@
 import type {NoteIndexQuery} from "@research-assistant/core/notes";
-import {NotesGatewayError, type UnifiedNoteCatalogPage} from "@research-assistant/data/notes";
+import {NotesGatewayError} from "@research-assistant/data/notes";
+import type {UnifiedNoteCatalogPage} from "./UnifiedNoteCatalog";
 
 interface CatalogReader {
   query(query: NoteIndexQuery, options?: {readonly signal?: AbortSignal}): Promise<UnifiedNoteCatalogPage>;

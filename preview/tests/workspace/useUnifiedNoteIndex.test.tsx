@@ -8,7 +8,7 @@ import {NotesClient} from "@research-assistant/workbench-preview/notes-client";
 import {useUnifiedNoteIndex} from "@research-assistant/note-manager-preview/use-unified-note-index";
 
 const f=vi.hoisted(()=>({writing:vi.fn(),prepare:vi.fn(),available:true}));
-vi.mock("@research-assistant/workbench-preview/domain-capabilities",()=>({getOptionalWritingNoteCatalog:()=>f.available?{queryWritingNoteCatalog:f.writing,prepareWritingNoteCatalog:f.prepare}:undefined}));
+vi.mock("@research-assistant/workbench-preview/domain-capabilities",()=>({getOptionalCapability:()=>f.available?{queryWritingNoteCatalog:f.writing,prepareWritingNoteCatalog:f.prepare}:undefined}));
 let root:ReturnType<typeof createRoot>,host:HTMLDivElement,output:ReturnType<typeof useUnifiedNoteIndex>,client:NotesClient;
 let records:NoteIndexRecord[],queryPages:ReturnType<typeof vi.fn<(query:NotePageCatalogQuery)=>Promise<NotePageCatalogPage>>>,all:ReturnType<typeof vi.fn>,reorder:ReturnType<typeof vi.fn>;
 function result(query:NotePageCatalogQuery):NotePageCatalogPage{

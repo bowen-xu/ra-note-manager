@@ -1,4 +1,4 @@
-import type {NoteLibraryTransferStorage} from "@research-assistant/workbench-sdk/note-storage";
+import type { NoteTransferStorage } from "@research-assistant/workbench-sdk/note-storage";
 import {
   NOTE_EXPORT_SCHEMA_VERSION,
   noteBlockId,
@@ -10,7 +10,7 @@ import type { NoteExportReport } from "@research-assistant/data/notes";
 import { collectNoteAssets, noteAssetExportPaths, noteDocumentToMarkdown, safeExportName } from "@research-assistant/workbench-sdk/note-transfer";
 
 export async function exportNoteLibrary(
-  gateway: NoteLibraryTransferStorage,
+  gateway: NoteTransferStorage,
   targetDirectory: string,
 ): Promise<NoteExportReport> {
   const pages = await gateway.listPages({ status: "active", kind: "all", limit: 2_000 });

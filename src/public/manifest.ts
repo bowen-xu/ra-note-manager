@@ -4,6 +4,8 @@ import type {BuiltinPluginManifest} from "@research-assistant/workbench-sdk";
 export const noteManagerManifest = {
   id: "note_manager",
   apiVersion: 1,
+  displayName: "笔记管理",
+  description: "在工作台中组织、搜索和管理笔记。",
   dependencies: { required: [], optional: [{ id: "writing_projects", apiVersion: 1 }] },
   provides: [{ id: "notes.management", version: 1 }],
   consumes: {
