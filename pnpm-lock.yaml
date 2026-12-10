@@ -235,15 +235,15 @@ packages:
     resolution: {integrity: sha512-7W+2q5AKQVU36fkaryontrHn3YDt1RyUYXatw9i5H8ocYe2sPKSFB6eS8WNPeRKiN1qAWWZUPm7gwFzJGrccqQ==}
 
   '@research-assistant/core@file:.dependencies/sdk/web/core-0.1.0.tgz':
-    resolution: {integrity: sha512-v0kdWWwptDrCaLAHXgGTK8u1BEOSib07MoWcgMSEG4bCvUYeDCEtJrfufr2kD5h5UvdqDVQp2UzJ054DluxutA==, tarball: file:.dependencies/sdk/web/core-0.1.0.tgz}
+    resolution: {integrity: sha512-HPEj6OUpchBUhWDvw27IYn7++SMIt+yCW4O05bJoBY84EZoLWjqQpWczutS9XBwWj9MRshxKHIvBzDIAzeySdQ==, tarball: file:.dependencies/sdk/web/core-0.1.0.tgz}
     version: 0.1.0
 
   '@research-assistant/data@file:.dependencies/sdk/web/data-0.1.0.tgz':
-    resolution: {integrity: sha512-gjn0gyM8NDJlcPt+XJPVDfdpKZ88BAevha+SpYFZ4DZgZkuBSvj7YgE9BzHy3v5u0eKZXmMjtkJOyQu+DPac3g==, tarball: file:.dependencies/sdk/web/data-0.1.0.tgz}
+    resolution: {integrity: sha512-yJ1MGePliOei8fC6qZQLCvyLZhMDSz4fM1hY1FwL5b+4IA0B25RhLAgt67qgLboh8bUZ+pIIMY1BQUk4x34ceQ==, tarball: file:.dependencies/sdk/web/data-0.1.0.tgz}
     version: 0.1.0
 
   '@research-assistant/workbench-sdk@file:.dependencies/sdk/web/workbench-sdk-0.1.0.tgz':
-    resolution: {integrity: sha512-k2ioomO6cLGJg0kAhImtD+dhAW64H0aScjvm34ubM3c7oFzrzA3hwUlAbp3gBBXLC2i+omXZZpTAOpqjgRS4Pg==, tarball: file:.dependencies/sdk/web/workbench-sdk-0.1.0.tgz}
+    resolution: {integrity: sha512-L7oOmvnvUjd02tg7q6oYpmEkyHZA7YtzblXHCZpmnxrGuuC2/VZA5gFDUtonrFcGX5L8VTSMivHZ58Ascw2lgA==, tarball: file:.dependencies/sdk/web/workbench-sdk-0.1.0.tgz}
     version: 0.1.0
     peerDependencies:
       '@ariakit/react': 0.4.35
@@ -290,7 +290,7 @@ packages:
         optional: true
 
   '@research-assistant/writing@file:.dependencies/sdk/web/writing-0.1.0.tgz':
-    resolution: {integrity: sha512-eu+6tZIKGzn+meiXYcoEEjaaxZdUjlq9v7AndYf0rlL2wBnzUoj4HxDwAOejTuqeQCks0qiXoFAjSVSZ0lnEmw==, tarball: file:.dependencies/sdk/web/writing-0.1.0.tgz}
+    resolution: {integrity: sha512-CACNtxUk4tXMkYOGAktYdCqPhzh8gwV8QjtBIH68en5Qc/Bw05i1hYCmlixc9Ddd7BFvhXPD0CBNMUaZ/qdFGA==, tarball: file:.dependencies/sdk/web/writing-0.1.0.tgz}
     version: 0.1.0
 
   '@rolldown/binding-android-arm64@1.2.1':

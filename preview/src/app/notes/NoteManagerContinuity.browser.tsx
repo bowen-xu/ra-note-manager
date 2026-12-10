@@ -74,7 +74,6 @@ export async function verifyNoteManagerContinuity(lifecycle: Lifecycle) {
     read: (...args: Parameters<BrowserNotesDatabase["read"]>) => trackDatabaseWork(database.read(...args)),
     commit: (...args: Parameters<BrowserNotesDatabase["commit"]>) => trackDatabaseWork(database.commit(...args)),
     ...(database.queryCatalog ? {queryCatalog: (...args: Parameters<NonNullable<BrowserNotesDatabase["queryCatalog"]>>) => trackDatabaseWork(database.queryCatalog!(...args))} : {}),
-    ...(database.searchNotes ? {searchNotes: (...args: Parameters<NonNullable<BrowserNotesDatabase["searchNotes"]>>) => trackDatabaseWork(database.searchNotes!(...args))} : {}),
   }))));
   const unsupported = async (): Promise<never> => {throw new Error("Unexpected Agent write in note continuity test");};
   selectAppRuntime({mode: "browser", storage, gateways: {textPatchGateway: {
@@ -214,20 +213,20 @@ export async function verifyReadingNoteSearchWorkflow() {
     expectedRevision: original.page.revision, saveReason: "autosave",
   }));
   const edited = await gateway.getReadingNote(created.id);
-  const query = {search: "revised", paperId, noteType: "annotation" as const};
-  const active = await gateway.searchNotes(query);
+  const query = {category: "all" as const, view: "recent" as const, search: "revised", limit: 20};
+  const active = await gateway.pageCatalog!.query(query);
   const trashed = await client.mutate<ReadingNoteBlock>((port: typeof gateway) => port.setReadingNoteStatus({
     id: edited.id, status: "trashed", expectedRevision: edited.revision,
   }));
-  const whileTrashed = await gateway.searchNotes(query);
+  const whileTrashed = await gateway.pageCatalog!.query(query);
   const restored = await client.mutate<ReadingNoteBlock>((port: typeof gateway) => port.setReadingNoteStatus({
     id: trashed.id, status: "active", expectedRevision: trashed.revision,
   }));
-  const afterRestore = await gateway.searchNotes(query);
+  const afterRestore = await gateway.pageCatalog!.query(query);
   const reopened = await gateway.loadDocument(created.pageId);
   return {id: created.id, pageId: created.pageId, edited, restored,
     savedDocument: saved.document, reopenedDocument: reopened.document,
-    active: active.items.map((item: {objectId: string}) => item.objectId),
-    whileTrashed: whileTrashed.items.map((item: {objectId: string}) => item.objectId),
-    afterRestore: afterRestore.items.map((item: {objectId: string}) => item.objectId)};
+    active: active.items.map((item: {id: string}) => item.id),
+    whileTrashed: whileTrashed.items.map((item: {id: string}) => item.id),
+    afterRestore: afterRestore.items.map((item: {id: string}) => item.id)};
 }
