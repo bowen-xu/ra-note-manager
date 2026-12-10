@@ -18,17 +18,17 @@ export function useFavoritePageTree(items: readonly NoteIndexItem[]) {
   const rows = useMemo(() => {
     const result: FavoriteTreeRow[] = [];
     function visit(item: NoteIndexItem, id: string, depth: number, ancestors: readonly string[], parent?: FavoriteTreeRow, link?: NavigationPageLink): void {
-      if (item.target.kind === "writing") return;
+      if (item.target.kind === "workspace") return;
       const pageId = item.target.pageId, cycle = ancestors.includes(pageId);
       const page = loaded.get(pageId)?.snapshot;
       const links = page ? navigationPageLinks(page.document) : [];
       const row: FavoriteTreeRow = { id, item, depth, ancestors, expanded: expanded.has(id) && !cycle, cycle, hasPageLinks: links.length > 0,
-        ...(parent && parent.item.target.kind !== "writing" ? { parentId: parent.id, parentPageId: parent.item.target.pageId } : {}), ...(link ? { link } : {}) };
+        ...(parent && parent.item.target.kind !== "workspace" ? { parentId: parent.id, parentPageId: parent.item.target.pageId } : {}), ...(link ? { link } : {}) };
       result.push(row);
       if (!row.expanded || !page || depth >= 32) return;
       for (const child of links) {
         const childPage = loaded.get(child.pageId)?.snapshot?.page;
-        const childItem: NoteIndexItem = items.find(value => value.target.kind !== "writing" && value.target.pageId === child.pageId) ?? {
+        const childItem: NoteIndexItem = items.find(value => value.target.kind !== "workspace" && value.target.pageId === child.pageId) ?? {
           id: `page:${child.pageId}`, title: loaded.get(child.pageId)?.title ?? childPage?.title ?? child.label ?? "无标题", snippet: "",
           category: "independent", updatedAt: childPage?.updatedAt ?? "", status: childPage?.status ?? "active", isFavorite: childPage?.isFavorite ?? false,
           target: { kind: "page", pageId: child.pageId },
@@ -38,7 +38,7 @@ export function useFavoritePageTree(items: readonly NoteIndexItem[]) {
     }
     items.forEach(item => visit(item, item.id, 0, [])); return result;
   }, [items, expanded, loaded]);
-  const pageIds = useMemo(() => [...new Set(rows.filter(row => row.item.target.kind !== "writing").map(row => (row.item.target as { pageId: NotePageId }).pageId))], [rows]);
+  const pageIds = useMemo(() => [...new Set(rows.filter(row => row.item.target.kind !== "workspace").map(row => (row.item.target as { pageId: NotePageId }).pageId))], [rows]);
   const identity = pageIds.join("\0");
   useEffect(() => {
     let current = true;

@@ -14,12 +14,12 @@ export function NoteIndexRow({ item, leading, disabled, onOpen, onAction, onAddI
   return <>
     {leading}
     <PageLinkBlock appearance="plain" title={item.title} onOpen={() => onOpen(false)} onPin={() => onOpen(true)} onKeyDown={event=>{
-      if(disabled||item.target.kind==="writing"||event.nativeEvent.isComposing||event.metaKey||event.ctrlKey||event.altKey||!["Delete","Backspace"].includes(event.key))return;
+      if(disabled||item.target.kind==="workspace"||event.nativeEvent.isComposing||event.metaKey||event.ctrlKey||event.altKey||!["Delete","Backspace"].includes(event.key))return;
       event.preventDefault();event.stopPropagation();onAction("trash");
     }}/>
     <div className="note-favorite-row-actions">
       {onAddInside && <ControlHint content="在笔记内部添加新页面"><button type="button" className="note-favorite-icon-button" aria-label={`在${item.title}内部添加新页面`} disabled={disabled} onClick={onAddInside}><Plus size={15} /></button></ControlHint>}
-      {item.target.kind !== "writing" && <ActionMenu hint portal className="note-favorite-menu" triggerClassName="note-favorite-icon-button" contentClassName="note-page-action-menu" label={`${item.title}的更多操作`} disabled={disabled} trigger={<MoreHorizontal size={16} />}>
+      {item.target.kind !== "workspace" && <ActionMenu hint portal className="note-favorite-menu" triggerClassName="note-favorite-icon-button" contentClassName="note-page-action-menu" label={`${item.title}的更多操作`} disabled={disabled} trigger={<MoreHorizontal size={16} />}>
         {item.category === "independent" && <ActionMenuItem onClick={() => onAction(item.isFavorite ? "unfavorite" : "favorite")}>{item.isFavorite ? <StarOff size={15} /> : <Star size={15} />}{item.isFavorite ? "取消收藏" : "收藏"}</ActionMenuItem>}
         <ActionMenuItem onClick={() => onAction("archive")}><Archive size={15} />归档</ActionMenuItem>
         <ActionMenuItem className="danger-text" onClick={() => onAction("trash")}><Trash2 size={15} />删除</ActionMenuItem>

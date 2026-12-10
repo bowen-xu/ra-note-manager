@@ -55,7 +55,7 @@ export function useUnifiedNoteIndex(options:{readonly client:NoteResourceAccess;
   const items=settled?explorer.page?.items??empty:empty,libraryItems=settled?library.page?.items??empty:empty;
   async function reorderFavorites(ids:readonly string[]):Promise<void>{
     const initial=explorer.page;if(!initial)return;
-    const targets=new Map(items.flatMap(item=>item.target.kind==="writing"?[]:[[item.id,item.target.pageId]as const]));
+    const targets=new Map(items.flatMap(item=>item.target.kind==="workspace"?[]:[[item.id,item.target.pageId]as const]));
     const selected=ids.map(id=>targets.get(id));
     if(selected.some(id=>!id)||new Set(ids).size!==ids.length)throw new NotesGatewayError("invalid_input","note_favorite_order_invalid：收藏排序包含无效笔记。");
     const validate=async()=>{const page=await client.gateway.pageCatalog!.queryNotePageCatalog({...explorerQuery,search:"",limit:1});if(page.revision!==initial.revisions.pages)throw new NotesGatewayError("revision_conflict","note_catalog_changed：收藏目录已更新，请重新排序。");};

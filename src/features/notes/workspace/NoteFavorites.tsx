@@ -21,12 +21,12 @@ export function NoteFavorites({ items, selectedPageId, onOpen, onReorder, disabl
   const canDrop = ({ source, target, placement }: ReorderDrop) => {
     const from = byId.get(source)!, to = byId.get(target)!;
     if (from.link?.legacy || target.startsWith(`${source}/`) || to.item.status !== "active" || to.cycle) return false;
-    if (placement === "inside" && to.item.target.kind !== "writing" && to.item.target.pageId === (from.item.target.kind !== "writing" ? from.item.target.pageId : undefined)) return false;
+    if (placement === "inside" && to.item.target.kind !== "workspace" && to.item.target.pageId === (from.item.target.kind !== "workspace" ? from.item.target.pageId : undefined)) return false;
     return true;
   };
   async function drop(change: ReorderDrop): Promise<void> {
     const source = byId.get(change.source)!, target = byId.get(change.target)!;
-    if (source.item.target.kind === "writing" || target.item.target.kind === "writing" || !canDrop(change)) return;
+    if (source.item.target.kind === "workspace" || target.item.target.kind === "workspace" || !canDrop(change)) return;
     if (!source.parentId && !target.parentId && change.placement !== "inside") {
       const order = items.map(item => item.id).filter(id => id !== source.id);
       order.splice(order.indexOf(target.id) + (change.placement === "after" ? 1 : 0), 0, source.id); await onReorder(order); return;
@@ -47,7 +47,7 @@ export function NoteFavorites({ items, selectedPageId, onOpen, onReorder, disabl
     ? rows.filter(row => row.id === dropTarget.id || row.id.startsWith(`${dropTarget.id}/`)).at(-1)?.id : dropTarget?.id;
   return <ReorderGroup motion="none" className="note-favorites-list note-navigation-tree" aria-label="收藏笔记" order={rows.map(row => row.id)} dragging={!!reorder.drag}>
     {rows.map(row => {
-      const pageId = row.item.target.kind === "writing" ? undefined : row.item.target.pageId;
+      const pageId = row.item.target.kind === "workspace" ? undefined : row.item.target.pageId;
       const page = pageId ? tree.loaded.get(pageId) : undefined;
       const placement = indicatorId === row.id ? reorder.drag?.placement : undefined;
       return <div key={row.id}>

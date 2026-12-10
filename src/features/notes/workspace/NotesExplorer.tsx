@@ -92,7 +92,7 @@ export function NotesExplorer(props: NotesExplorerProps): React.JSX.Element {
       {props.scope === "favorites" && !searching ? <NoteFavorites items={props.items} selectedPageId={props.selectedPageId} onOpen={props.onOpen} onReorder={props.onReorderFavorites} onAddInside={props.onAddInside} onAction={props.onFavoriteAction} disabled={props.isBusy || props.isLoading} /> : visibleItems.map(item => {
         const group = noteDateGroup(item.updatedAt, props.now);
         const showGroup = !searching && group !== previousGroup; previousGroup = group;
-        const selected = item.target.kind !== "writing" && item.target.pageId === props.selectedPageId;
+        const selected = item.target.kind !== "workspace" && item.target.pageId === props.selectedPageId;
         return <div key={item.id}>{showGroup && <h3 className="notes-date-group">{group}</h3>}
           {!searching && props.scope === "recent" ? <div className="note-favorites-row note-recent-row" aria-current={selected ? "page" : undefined}>
             <NoteIndexRow item={item} disabled={props.isBusy || props.isLoading} onOpen={pin => props.onOpen(item, pin)} onAction={action => props.onFavoriteAction(item, action)} />

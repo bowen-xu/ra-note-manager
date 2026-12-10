@@ -20,7 +20,7 @@ export async function applyFavoriteAction(client: NoteResourceAccess, item: Note
 export async function applyNoteBulkAction(client: NoteResourceAccess, items: readonly NoteIndexItem[], action: NoteBulkAction): Promise<NoteBulkResult> {
   const reason = noteBulkDisabledReason(items, action);
   if (reason) throw new NotesGatewayError("invalid_input", reason);
-  const targets = new Map(items.flatMap(item => item.target.kind === "writing" ? [] : [[item.target.pageId, item] as const]));
+  const targets = new Map(items.flatMap(item => item.target.kind === "workspace" ? [] : [[item.target.pageId, item] as const]));
   const {receipt, warnings} = await commitNoteMetadata(client, [...targets.keys()], action);
   return {succeededIds: receipt.succeededIds.map(id => targets.get(id)!.id), ...(warnings.length ? {warnings} : {}), failures: receipt.failures.map(failure => ({
     id: targets.get(failure.id)!.id, title: targets.get(failure.id)!.title || "无标题",

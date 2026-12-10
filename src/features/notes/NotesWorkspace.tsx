@@ -157,7 +157,7 @@ function ManagedNotesWorkspace({ initialPageId, initialSnapshot, openRequestKey,
     const reading = readingByPage.get(candidate.id);
     return {id: candidate.id, title: reading ? readingNoteDisplayTitle(reading, candidate.title) : candidate.title};
   }), [pages, readingByPage]);
-  const readingTargets = useMemo(() => readingNotes.map(note => ({id: note.id, label: note.source.paperTitle, quote: note.source.quoteExact})), [readingNotes]);
+  const readingTargets = useMemo(() => readingNotes.map(note => ({id: note.id, label: note.source.sourceTitle, quote: note.source.quoteExact})), [readingNotes]);
   const activeReadingSource = readingSource?.pageId === snapshot?.page.id ? readingSource
     : snapshot ? readingByPage.get(snapshot.page.id) : undefined;
   useAgentContextCandidate(snapshot && !client.creation?.isDraft(snapshot.page.id) ? noteContextCandidate(snapshot.page, activeReadingSource, outgoingLinks) : null, active && !fullIndexVisible && !pendingNavigation, embedded ? "floating" : "tab");
@@ -456,11 +456,11 @@ function ManagedNotesWorkspace({ initialPageId, initialSnapshot, openRequestKey,
 
   function openIndexItem(item: NoteIndexItem, pin: boolean): void {
     const target = item.target;
-    if (target.kind === "writing") {
+    if (target.kind === "workspace") {
       const owner = captureDocumentOwner(), navigation = ++pageNavigation.current;
       void operations.run(async () => {
         if (!await ensureActiveDocumentIsDurable() || !owner.current() || navigation !== pageNavigation.current) return;
-        await navigateSource(`source://writings/${encodeURIComponent(target.manuscriptId)}/${target.path.split("/").map(encodeURIComponent).join("/")}`);
+        await navigateSource(`source://writings/${encodeURIComponent(target.resourceId)}/${target.path.split("/").map(encodeURIComponent).join("/")}`);
         if (owner.current() && navigation === pageNavigation.current) setIsExplorerOpen(false);
       }).catch(handleError);
     } else {
@@ -483,7 +483,7 @@ function ManagedNotesWorkspace({ initialPageId, initialSnapshot, openRequestKey,
         onReorderFavorites={ids => operations.run(() => noteIndex.reorderFavorites(ids))}
         onFavoriteAction={(item, action) => { void operations.run(() => applyFavoriteAction(client, item, action)).catch(handleError); }}
         onAddInside={item => {
-          if (item.target.kind === "writing") return;
+          if (item.target.kind === "workspace") return;
           void createPage(false,{pageId:item.target.pageId});
         }}
         selectedPageId={displayPage?.id ?? selectedPageId}
