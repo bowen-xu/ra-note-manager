@@ -2,7 +2,8 @@
 import {act} from "react";
 import {createRoot} from "react-dom/client";
 import {beforeEach,afterEach,expect,it,vi} from "vitest";
-import {NotesGatewayError,type WritingNoteCatalogPreparationOptions} from "@research-assistant/data/notes";
+import { NotesGatewayError } from "@research-assistant/data/notes";
+import { type WritingNoteCatalogPreparationOptions } from "./writingCatalogContract";
 import type {UnifiedNoteCatalogPage} from "./UnifiedNoteCatalog";
 import {useWritingCatalogPreparation} from "./useWritingCatalogPreparation";
 let root:ReturnType<typeof createRoot>,host:HTMLDivElement,output:ReturnType<typeof useWritingCatalogPreparation>;

@@ -1,5 +1,6 @@
 import type {NoteIndexItem,NoteIndexQuery} from "@research-assistant/core/notes";
-import {NotesGatewayError,type NotesGateway, type WritingNoteCatalogGateway} from "@research-assistant/data/notes";
+import { NotesGatewayError, type NotesGateway } from "@research-assistant/data/notes";
+import { type WritingNoteCatalogGateway } from "./writingCatalogContract";
 import {UnifiedNoteCatalog} from "./UnifiedNoteCatalog";
 import {loadBrowserNoteCatalogRuntime} from "@research-assistant/workbench-sdk/note-storage";
 

@@ -1,6 +1,7 @@
 import {vi} from "vitest";
 import {notePageId, noteBlockId, filterNoteIndexRecords, orderNoteIndexItems, type NoteIndexItem, type NoteIndexQuery, type NoteIndexRecord} from "@research-assistant/core/notes";
-import {NOTE_CATALOG_COLLATION_VERSION, type NoteCatalogRuntime, type NotePageCatalogPage, type WritingNoteCatalogPage} from "@research-assistant/data/notes";
+import { NOTE_CATALOG_COLLATION_VERSION, type NoteCatalogRuntime, type NotePageCatalogPage } from "@research-assistant/data/notes";
+import { type WritingNoteCatalogPage } from "./writingCatalogContract";
 import {UnifiedNoteCatalog} from "./UnifiedNoteCatalog";
 
 // Adapter stubs exercise merge ownership only. Real persistent source ordering,

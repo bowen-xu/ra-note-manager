@@ -1,6 +1,7 @@
 import {useCallback,useEffect,useMemo,useState} from "react";
 import {DEFAULT_NOTE_INDEX_SORT,type NoteCategory,type NoteIndexView,type NoteIndexSort,type NoteIndexItem} from "@research-assistant/core/notes";
-import {NotesGatewayError,type WritingNoteCatalogGateway} from "@research-assistant/data/notes";
+import { NotesGatewayError } from "@research-assistant/data/notes";
+import { type WritingNoteCatalogGateway } from "./writingCatalogContract";
 import type {UnifiedNoteCatalogPage} from "./UnifiedNoteCatalog";
 import type {NoteResourceAccess} from "@research-assistant/workbench-sdk/note-resources";
 import {getOptionalCapability} from "@research-assistant/workbench-sdk/domain-capabilities";

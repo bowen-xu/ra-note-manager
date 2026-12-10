@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useRef,useState} from "react";
-import type {WritingNoteCatalogGateway,WritingNoteCatalogPreparationOptions} from "@research-assistant/data/notes";
+import type { WritingNoteCatalogGateway, WritingNoteCatalogPreparationOptions } from "./writingCatalogContract";
 import type {UnifiedNoteCatalogPage} from "./UnifiedNoteCatalog";
 import {catalogErrorMessage} from "./useRetainedNoteCatalog";
 
