@@ -6,6 +6,10 @@ export const noteManagerManifest = {
   apiVersion: 1,
   displayName: "笔记管理",
   description: "在工作台中组织、搜索和管理笔记。",
+  contributes: {
+    views: [{id: "notes", title: "笔记", icon: "notebook-text", priority: 200}],
+  },
+  activationEvents: ["onView:notes"],
   dependencies: { required: [], optional: [{ id: "writing_projects", apiVersion: 1 }] },
   provides: [{ id: "notes.management", version: 1 }],
   consumes: {
